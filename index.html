@@ -1,0 +1,252 @@
+
+
+<!DOCTYPE html>
+<html lang="en" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blogging: Bigger & Better - A Modern Blog</title>
+    
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/feather-icons"></script>
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; transition: background-color 0.3s, color 0.3s; }
+        .dark body { background-color: #0f172a; color: #cbd5e1; }
+        .dark .card-bg, .dark .modal-bg, .dark .header-bg { background-color: #1e293b; }
+        .dark .text-main { color: #e2e8f0; }
+        .dark .text-secondary { color: #94a3b8; }
+        .dark .border-color { border-color: #334155; }
+        .dark .filter-btn-active { background-color: #4f46e5; color: #ffffff; }
+        .dark .ql-toolbar, .dark .ql-container { border-color: #334155 !important; }
+        .dark .ql-editor { color: #e2e8f0; }
+        .dark .ql-snow .ql-stroke, .dark .ql-snow .ql-picker-label { color: #94a3b8; }
+        .modal-backdrop { transition: opacity 0.3s ease-in-out; }
+        .modal-panel { transition: all 0.3s ease-in-out; }
+        .post-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
+        .carousel-container { aspect-ratio: 16 / 7; }
+        .carousel-slide { transition: opacity 1s ease-in-out; }
+        .action-btn.active svg { fill: currentColor; }
+        #progress-bar { transition: width 0.1s linear; }
+        .emoji-picker {
+            transform: translateY(-100%) translateY(-10px);
+            transition: opacity 0.2s, transform 0.2s;
+        }
+        .emoji-picker button { transition: transform 0.1s; }
+        .emoji-picker button:hover { transform: scale(1.2); }
+        .reaction-display-item { transition: all 0.2s; }
+        .reaction-display-item.reacted {
+            background-color: #e0e7ff; /* indigo-100 */
+            border-color: #6366f1; /* indigo-500 */
+        }
+        .dark .reaction-display-item.reacted { background-color: #3730a3; /* indigo-800 */ }
+        .file-input-label {
+            cursor: pointer;
+            border: 2px dashed #cbd5e1;
+        }
+        .dark .file-input-label { border-color: #475569; }
+        .file-input-label:hover { border-color: #4f46e5; background-color: #f1f5f9; }
+        .dark .file-input-label:hover { background-color: #334155; }
+        .post-type-icon {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            background-color: rgba(0, 0, 0, 0.5);
+            border-radius: 9999px;
+            padding: 0.5rem;
+            color: white;
+        }
+        /* Voice to text button styles */
+        .speech-btn.listening {
+            color: #ef4444; /* red-500 */
+        }
+        .ql-snow .ql-toolbar .ql-mic.listening .ql-stroke {
+            stroke: #ef4444 !important;
+        }
+        /* Comment Section Styles */
+        .comment-thread {
+            position: relative;
+        }
+        .comment-body {
+            position: relative;
+            padding-left: 2.5rem; /* Space for avatar and line */
+        }
+        .comment-thread-line {
+            position: absolute;
+            left: 20px;
+            top: 50px;
+            bottom: 0;
+            width: 2px;
+            background-color: #e5e7eb; /* gray-200 */
+        }
+        .dark .comment-thread-line {
+            background-color: #334155; /* gray-700 */
+        }
+        .replies-container > .comment-thread:last-child > .comment-body > .comment-thread-line {
+            display: none;
+        }
+        .reply-connector::before {
+            content: '';
+            position: absolute;
+            left: -24px;
+            top: 20px;
+            width: 24px;
+            height: 20px;
+            border-left: 2px solid #e5e7eb; /* gray-200 */
+            border-bottom: 2px solid #e5e7eb; /* gray-200 */
+            border-bottom-left-radius: 8px;
+        }
+        .dark .reply-connector::before {
+            border-color: #334155; /* gray-700 */
+        }
+    </style>
+</head>
+<body>
+    <!-- Reading Progress Bar -->
+    <div id="progress-bar" class="bg-indigo-600 h-1 fixed top-0 left-0 z-[80]" style="width: 0%; display: none;"></div>
+
+    <!-- Header -->
+    <header class="header-bg bg-white shadow-md sticky top-0 z-40 border-b border-gray-200 border-color">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="landing.html" id="home-link" class="text-2xl font-bold text-main">Blogging: Bigger & Better</a>
+            <div class="flex items-center space-x-4">
+                <button id="show-bookmarks-btn" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 relative">
+                    <i data-feather="bookmark" class="text-secondary"></i>
+                </button>
+                <button id="create-post-btn" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition duration-300">Create Post</button>
+                <button id="theme-toggle-btn" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700">
+                    <i data-feather="moon" class="text-secondary"></i>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-8">
+        <section id="featured-carousel" class="mb-12 relative carousel-container rounded-lg overflow-hidden shadow-2xl card-bg"></section>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2">
+                <h1 id="main-title" class="text-4xl font-bold text-center lg:text-left text-main mb-8">All Articles</h1>
+                <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
+                    <div class="relative w-full md:w-auto md:flex-grow">
+                        <input type="text" id="search-input" placeholder="Search articles..." class="w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 card-bg text-main border-color">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><i data-feather="search" class="h-5 w-5 text-gray-400"></i></div>
+                    </div>
+                    <div class="relative w-full md:w-auto">
+                        <select id="category-select" class="w-full appearance-none px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 card-bg text-main border-color"></select>
+                        <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none"><i data-feather="chevron-down" class="h-5 w-5 text-gray-400"></i></div>
+                    </div>
+                    <div class="relative w-full md:w-auto">
+                        <select id="sort-select" class="w-full appearance-none px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 card-bg text-main border-color">
+                            <option value="newest">Sort by: Newest</option>
+                            <option value="trending">Sort by: Trending</option>
+                            <option value="oldest">Sort by: Oldest</option>
+                        </select>
+                        <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none"><i data-feather="chevron-down" class="h-5 w-5 text-gray-400"></i></div>
+                    </div>
+                </div>
+                <div id="author-filter-container" class="flex flex-wrap justify-center md:justify-start gap-2 mb-4"></div>
+                <div id="tags-container" class="flex flex-wrap justify-center md:justify-start gap-2 mb-8"></div>
+                <div id="posts-grid" class="grid grid-cols-1 md:grid-cols-2 gap-8"></div>
+                <div id="infinite-scroll-loader" class="text-center py-8 hidden">
+                    <div role="status" class="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent align-[-0.125em] motion-reduce:animate-[spin_1.5s_linear_infinite]"></div>
+                </div>
+                <p id="no-results" class="text-center text-secondary mt-8 text-xl hidden">No articles found.</p>
+            </div>
+            <!-- Sidebar for Widgets -->
+            <aside class="lg:col-span-1 space-y-8">
+                <div id="trending-posts-widget" class="card-bg p-6 rounded-lg shadow-lg"></div>
+                <div id="recent-posts-widget" class="card-bg p-6 rounded-lg shadow-lg"></div>
+            </aside>
+        </div>
+    </main>
+    
+    <!-- Modals -->
+    <div id="single-post-modal" class="fixed inset-0 z-[60] flex items-start justify-center bg-black bg-opacity-50 opacity-0 pointer-events-none overflow-y-auto pt-10 transition-opacity duration-300">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-4xl m-4 transform scale-95 modal-bg transition-transform duration-300" id="single-post-panel"></div>
+    </div>
+    <div id="post-modal" class="fixed inset-0 z-[70] bg-black bg-opacity-50 opacity-0 pointer-events-none transition-opacity duration-300 overflow-y-auto px-4 py-8 sm:px-16 sm:py-16">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-7xl p-8 mx-auto my-8 transform scale-95 modal-bg transition-transform duration-300 relative">
+            <button id="close-post-modal-btn" class="absolute top-0 right-0 mt-4 mr-4 p-2 text-secondary hover:text-main">
+                <i data-feather="x" class="w-8 h-8"></i>
+            </button>
+            <h2 id="modal-title" class="text-2xl font-bold mb-6 text-main">Create Post</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                <!-- Form Column -->
+                <form id="post-form" class="flex flex-col lg:col-span-3">
+                    <input type="hidden" id="post-id">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label for="post-type" class="block text-secondary font-medium mb-2">Post Type</label>
+                            <select id="post-type" class="w-full px-4 py-2 border rounded-lg card-bg text-main border-color"></select>
+                        </div>
+                        <div>
+                           <label for="post-category" class="block text-secondary font-medium mb-2">Category</label>
+                           <select id="post-category" class="w-full px-4 py-2 border rounded-lg card-bg text-main border-color"></select>
+                        </div>
+                    </div>
+                    <div class="relative mb-4">
+                        <input type="text" id="post-title" class="w-full px-4 py-2 pr-10 border rounded-lg card-bg text-main border-color" placeholder="Title" required>
+                        <button type="button" id="speech-title-btn" class="speech-btn absolute inset-y-0 right-0 px-3 flex items-center text-secondary hover:text-indigo-500">
+                            <i data-feather="mic" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <div class="relative mb-4">
+                        <input type="text" id="post-tags-input" class="w-full px-4 py-2 pr-10 border rounded-lg card-bg text-main border-color" placeholder="Tags (comma-separated)">
+                        <button type="button" id="speech-tags-btn" class="speech-btn absolute inset-y-0 right-0 px-3 flex items-center text-secondary hover:text-indigo-500">
+                            <i data-feather="mic" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <div id="audio-upload-container" class="mb-4 hidden">
+                        <label class="block text-secondary font-medium mb-2">Audio URL or Upload</label>
+                        <input type="url" id="post-audio-url" class="w-full px-4 py-2 border rounded-lg card-bg text-main border-color mb-2" placeholder="Audio URL (e.g., .../track.mp3)">
+                        <input type="file" id="post-audio-upload" class="hidden" accept="audio/*">
+                        <label for="post-audio-upload" class="file-input-label flex items-center justify-between p-4 rounded-lg text-center text-secondary">
+                            <span class="flex items-center"><i data-feather="music" class="mr-2"></i> <span id="audio-file-name">Or click to upload audio</span></span>
+                            <button type="button" id="remove-audio-btn" class="text-red-500 hover:text-red-700 hidden"><i data-feather="x-circle" class="w-5 h-5"></i></button>
+                        </label>
+                    </div>
+                    <div id="video-upload-container" class="mb-4 hidden">
+                        <label class="block text-secondary font-medium mb-2">Video URL or Upload</label>
+                        <input type="url" id="post-video-url" class="w-full px-4 py-2 border rounded-lg card-bg text-main border-color mb-2" placeholder="Video URL (e.g., YouTube, .../video.mp4)">
+                        <input type="file" id="post-video-upload" class="hidden" accept="video/*">
+                        <label for="post-video-upload" class="file-input-label flex items-center justify-between p-4 rounded-lg text-center text-secondary">
+                            <span class="flex items-center"><i data-feather="film" class="mr-2"></i> <span id="video-file-name">Or click to upload video</span></span>
+                            <button type="button" id="remove-video-btn" class="text-red-500 hover:text-red-700 hidden"><i data-feather="x-circle" class="w-5 h-5"></i></button>
+                        </label>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-secondary font-medium mb-2">Cover Image / Video Poster</label>
+                        <input type="file" id="post-image-upload" class="hidden" accept="image/*">
+                        <label for="post-image-upload" class="file-input-label flex items-center justify-between p-4 rounded-lg text-center text-secondary">
+                            <span class="flex items-center"><i data-feather="upload-cloud" class="mr-2"></i> <span id="image-file-name">Click to upload image</span></span>
+                            <button type="button" id="remove-image-btn" class="text-red-500 hover:text-red-700 hidden"><i data-feather="x-circle" class="w-5 h-5"></i></button>
+                        </label>
+                    </div>
+                    <div class="mb-6 flex-grow flex flex-col">
+                        <label class="block text-secondary font-medium mb-2">Content</label>
+                        <div id="editor-container" class="bg-white dark:bg-transparent rounded-lg flex-grow"></div>
+                    </div>
+                </form>
+                <!-- Live Preview Column -->
+                <div class="lg:col-span-2">
+                    <h3 class="text-xl font-bold mb-4 text-main">Live Preview</h3>
+                    <div id="live-preview-container" class="border border-dashed rounded-lg p-4 border-color h-full overflow-y-auto"></div>
+                </div>
+            </div>
+            <!-- Buttons moved outside the grid -->
+            <div class="flex justify-end space-x-4 mt-8 pt-6 border-t border-color">
+                <button type="button" id="cancel-btn" class="px-6 py-2 text-secondary border rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">Cancel</button>
+                <button type="button" id="submit-btn" class="px-6 py-2 bg-indigo-600 text-white rounded-lg">Publish</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+    <script src="script.js" defer></script>
+</body>
+</html>
